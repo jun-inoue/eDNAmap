@@ -5,7 +5,15 @@ A Web Tool and Databases for eDNA Metabarcoding in the Northwestern Pacific and 
 
 ---
 
-## Analysis site
+## Features
+
+- Map the sampling locations where a species was detected.
+- Compare species composition among sampling locations using built-in datasets or your own uploaded species/ASV tables.
+- Look up marine, brackish-water, and freshwater habitat records for a list of fish scientific names using FishBase data.
+
+---
+
+## Online access
 
 viento (Flask, medium speed)<br>
 [https://orthoscope.jp/eDNAmap](https://orthoscope.jp/eDNAmap)<br>
@@ -18,13 +26,6 @@ os3 (Flask, slow speed)<br>
 ---
 ## Instruction　　　
 [https://fish-evol.org/eDNAmap_instruction/index.html](https://fish-evol.org/eDNAmap_instruction/index.html)   
-
----
-## Features
-
-- Map the sampling locations where a species was detected.
-- Compare species composition among sampling locations using built-in datasets or your own uploaded species/ASV tables.
-- Look up marine, brackish-water, and freshwater habitat records for a list of fish scientific names using FishBase data.
 
 <!-- 
 ---
