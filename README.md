@@ -13,7 +13,7 @@ A Web Tool and Databases for eDNA Metabarcoding in the Northwestern Pacific and 
 
 ---
 
-## Online access
+## Online analysis tools
 
 viento (Flask, medium speed)<br>
 [https://orthoscope.jp/eDNAmap](https://orthoscope.jp/eDNAmap)<br>
