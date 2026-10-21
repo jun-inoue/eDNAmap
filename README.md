@@ -20,14 +20,11 @@ os3 (Flask, slow speed)<br>
 [https://fish-evol.org/eDNAmap_instruction/index.html](https://fish-evol.org/eDNAmap_instruction/index.html)   
 
 ---
-## Programming code　　　
-The programming code is available from [Releases](https://github.com/jun-inoue/eDNAmap/releases/tag/v1.0.0).  A user can install eDNAmap on a web server as follows:
-- Save downloaded html and cgi-bin directories in /var/www/.
-- Install R and the package,[vegan](https://cran.r-project.org/web/packages/vegan/index.html).
-- Install Pandas by running the following command in a Python environment: pip install pandas.
-- Save the dowlonaded [Generic Mapping Tools](https://www.generic-mapping-tools.org) in the /cgi-bin/EDNAMAPscripts100 directory.   
+## Features
 
-Those scripts were confirmed to run on the Linux operating system with an Apache HTTP Server Server.   
+- Map the sampling locations where a species was detected.
+- Compare species composition among sampling locations using built-in datasets or your own uploaded species/ASV tables.
+- Look up marine, brackish-water, and freshwater habitat records for a list of fish scientific names using FishBase data.
 
 <!-- 
 ---
