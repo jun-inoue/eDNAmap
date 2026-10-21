@@ -8,7 +8,7 @@ A Web Tool and Databases for eDNA Metabarcoding in the Northwestern Pacific and 
 ## Features
 
 - Map the sampling locations where a species was detected.
-- Compare species composition among sampling locations using built-in datasets or your own uploaded species/ASV tables.
+- Compare species composition among sampling locations using species/ASV tables.
 - Look up marine, brackish-water, and freshwater habitat records for a list of fish scientific names using FishBase data.
 
 ---
