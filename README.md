@@ -16,7 +16,7 @@ A Web Tool and Databases for eDNA Metabarcoding in the Northwestern Pacific and 
 ## Online analysis tools
 
 viento (Flask, medium speed)<br>
-[http://157.82.133.212/eDNAmap](http://157.82.133.212/eDNAmap)<br>
+[https://viento.aori.u-tokyo.ac.jp/eDNAmap](https://viento.aori.u-tokyo.ac.jp/eDNAmap)<br>
 (Since 23 July 2025)
 
 os3 (Flask, slow speed)<br>
