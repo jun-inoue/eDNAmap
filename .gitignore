@@ -50,3 +50,6 @@ static/ASVtables/species_TEST.csv
 
 # Ignore Python cache files
 __pycache__/
+
+# Secrets
+.env
