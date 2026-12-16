@@ -1,4 +1,4 @@
-from flask import Flask, session, render_template, request, jsonify, send_from_directory, redirect, abort
+from flask import Flask, session, render_template, request, jsonify, send_from_directory, redirect, abort, Response
 from flask_session import Session
 from utils.session_utils import save_params_to_session
 from datetime import timedelta
@@ -42,12 +42,67 @@ app.config['SESSION_REDIS'] = redis.Redis(host='localhost', port=6379)
 # セッションの初期化
 Session(app)
 
+# --- クローラー / ボット対策 ---------------------------------------------
+# リバースプロキシ（Apache / nginx）の背後で動かす場合、実際のクライアントIPを
+# X-Forwarded-For から取得する。プロキシを1段挟む構成を想定。
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+# /eDNAmap/submit（R・GMTを実行する重い処理）にIPごとのレート制限をかける。
+# Flask-Limiter が入っていない環境でもアプリが起動するよう、任意依存にしている。
+#   pip install Flask-Limiter
+SUBMIT_RATE_LIMIT = os.getenv("SUBMIT_RATE_LIMIT", "5 per minute;60 per hour;200 per day")
+try:
+    from flask_limiter import Limiter
+    from flask_limiter.util import get_remote_address
+    limiter = Limiter(
+        get_remote_address,
+        app=app,
+        storage_uri=os.getenv("RATELIMIT_STORAGE_URI", "redis://localhost:6379"),
+        strategy="fixed-window",
+    )
+    submit_limit = limiter.limit(SUBMIT_RATE_LIMIT)
+except ImportError:
+    print("[eDNAmap] Flask-Limiter is not installed; /eDNAmap/submit is not rate-limited.")
+    def submit_limit(f):
+        return f
+
+@app.errorhandler(429)
+def ratelimit_handler(e):
+    return jsonify({
+        'error': 'アクセスが集中しています。しばらく待ってから再度お試しください。'
+                 '<br>Too many requests. Please wait a while and try again.',
+        'time': 0
+    }), 429
+
+ROBOTS_TXT = """User-agent: *
+Disallow: /eDNAmap/results/
+Disallow: /eDNAmap/submit
+Disallow: /eDNAmap/debug
+Crawl-delay: 10
+"""
+
+@app.route('/robots.txt')
+@app.route('/eDNAmap/robots.txt')
+def robots_txt():
+    return Response(ROBOTS_TXT, mimetype='text/plain')
+
+@app.after_request
+def add_robots_header(response):
+    # 解析結果ページはユーザーごとの一時ファイルなので、検索エンジンに載せない
+    if request.path.startswith(('/eDNAmap/results/', '/eDNAmap/debug', '/eDNAmap/submit')):
+        response.headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive'
+    return response
+
 # セキュアな secret_key を .env から取得
 app.secret_key = os.getenv('FLASK_SECRET_KEY', 'fallback_dev_key')
 os.makedirs(RESULT_FOLDER, exist_ok=True)
 
 @app.route('/eDNAmap/debug')
 def debug():
+    # 本番では無効（クローラーが叩くと KeyError で 500 になっていた）
+    if not app.debug or 'list_dfs_cruises' not in session:
+        abort(404)
     list_dfs_cruises = pickle.loads(session['list_dfs_cruises'])
     df_reads = list_dfs_cruises[0][2]["reads"]
     html_table = df_reads.head().to_html()
@@ -64,6 +119,7 @@ def index():
     return render_template('index.html')
 
 @app.route('/eDNAmap/submit', methods=['POST'])
+@submit_limit
 def submit():
 
     #print("request.form:", request.form)
